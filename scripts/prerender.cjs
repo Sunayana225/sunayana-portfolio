@@ -46,6 +46,22 @@ function getContentType(filePath) {
   }
 }
 
+async function launchBrowser() {
+  if (process.env.VERCEL) {
+    const chromium = (await import('@sparticuz/chromium')).default;
+    const puppeteerCore = await import('puppeteer-core');
+
+    return puppeteerCore.default.launch({
+      args: chromium.args,
+      defaultViewport: chromium.defaultViewport,
+      executablePath: await chromium.executablePath(),
+      headless: chromium.headless,
+    });
+  }
+
+  return puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+}
+
 (async () => {
   // Start a tiny static server with SPA fallback so route URLs return the app shell.
   const port = 5000;
@@ -107,7 +123,7 @@ function getContentType(filePath) {
     console.log(`Port ${port} is already in use - assuming a server is running.`);
   }
 
-  const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+  const browser = await launchBrowser();
   const page = await browser.newPage();
 
   for (const route of routes) {
