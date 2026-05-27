@@ -1,5 +1,5 @@
 const puppeteer = require('puppeteer');
-const { spawn } = require('child_process');
+const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
@@ -27,19 +27,36 @@ try {
 
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+function getContentType(filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  switch (ext) {
+    case '.html': return 'text/html; charset=utf-8';
+    case '.js': return 'application/javascript; charset=utf-8';
+    case '.mjs': return 'application/javascript; charset=utf-8';
+    case '.css': return 'text/css; charset=utf-8';
+    case '.json': return 'application/json; charset=utf-8';
+    case '.svg': return 'image/svg+xml';
+    case '.png': return 'image/png';
+    case '.jpg':
+    case '.jpeg': return 'image/jpeg';
+    case '.webp': return 'image/webp';
+    case '.ico': return 'image/x-icon';
+    case '.txt': return 'text/plain; charset=utf-8';
+    default: return 'application/octet-stream';
+  }
+}
+
 (async () => {
-  // Start a static file server to serve `dist` on port 5000, unless already in use.
+  // Start a tiny static server with SPA fallback so route URLs return the app shell.
   const port = 5000;
   let server = null;
-  const net = require('net');
+  let startedByUs = false;
 
   async function isPortFree(p) {
     return new Promise((resolve) => {
-      const tester = net.createServer()
-        .once('error', (err) => {
-          if (err.code === 'EADDRINUSE') resolve(false);
-          else resolve(false);
-        })
+      const tester = http
+        .createServer()
+        .once('error', (err) => resolve(err.code !== 'EADDRINUSE'))
         .once('listening', () => {
           tester.close();
           resolve(true);
@@ -48,13 +65,44 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
     });
   }
 
-  const free = await isPortFree(port);
-  let startedByUs = false;
-  if (free) {
-    server = spawn('npx', ['http-server', 'dist', '-p', String(port)], { shell: true, stdio: 'inherit' });
+  if (await isPortFree(port)) {
+    const distDir = path.resolve('dist');
+    server = http.createServer((req, res) => {
+      const requestPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      const safePath = requestPath.replace(/^\//, '');
+      const candidatePath = path.join(distDir, safePath);
+      const resolvedPath = (() => {
+        try {
+          const stat = fs.existsSync(candidatePath) ? fs.statSync(candidatePath) : null;
+          if (stat && stat.isFile()) return candidatePath;
+          if (stat && stat.isDirectory()) {
+            const indexPath = path.join(candidatePath, 'index.html');
+            if (fs.existsSync(indexPath)) return indexPath;
+          }
+        } catch {
+          // fall through to index.html
+        }
+        if (path.extname(candidatePath)) {
+          return path.join(distDir, 'index.html');
+        }
+        return path.join(distDir, safePath, 'index.html');
+      })();
+
+      const filePath = fs.existsSync(resolvedPath) ? resolvedPath : path.join(distDir, 'index.html');
+      try {
+        const data = fs.readFileSync(filePath);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', getContentType(filePath));
+        res.end(data);
+      } catch (error) {
+        res.statusCode = 500;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.end(`Failed to read ${filePath}: ${error.message}`);
+      }
+    });
+    server.listen(port);
     startedByUs = true;
-    // Wait a bit for the server to start
-    await wait(1500);
+    await wait(500);
   } else {
     console.log(`Port ${port} is already in use - assuming a server is running.`);
   }
@@ -81,7 +129,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
   await browser.close();
   if (server && startedByUs) {
-    server.kill();
+    server.close();
   }
   console.log('Prerender complete.');
 })();
