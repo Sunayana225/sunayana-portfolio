@@ -1,6 +1,7 @@
 import type { Project } from '@/types';
+import { generatedProjects } from './projects.generated';
 
-export const projects: Project[] = [
+const manualProjects: Project[] = [
   {
     id: '1',
     title: 'AI-Powered Travel Itinerary Generator',
@@ -518,6 +519,18 @@ export const projects: Project[] = [
     images: []
   }
 ];
+
+const uniqueBySlug = (items: Project[]): Project[] => {
+  const projectsBySlug = new Map<string, Project>();
+
+  for (const project of items) {
+    projectsBySlug.set(project.slug, project);
+  }
+
+  return Array.from(projectsBySlug.values());
+};
+
+export const projects: Project[] = uniqueBySlug([...generatedProjects, ...manualProjects]);
 
 export const getProjectBySlug = (slug: string): Project | undefined => {
   return projects.find((project) => project.slug === slug);

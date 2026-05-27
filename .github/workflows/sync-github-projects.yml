@@ -1,0 +1,48 @@
+name: Sync GitHub Projects
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - 'src/data/projects.generated.ts'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate portfolio projects from GitHub
+        run: node scripts/sync-github-projects.mjs
+        env:
+          PORTFOLIO_GITHUB_USER: Sunayana225
+          PORTFOLIO_GITHUB_TOPICS: portfolio
+
+      - name: Commit generated changes
+        run: |
+          if git diff --quiet -- src/data/projects.generated.ts; then
+            echo "No portfolio sync changes."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/data/projects.generated.ts
+          git commit -m "chore: sync portfolio projects from GitHub"
+          git push origin HEAD:${{ github.ref_name }}
