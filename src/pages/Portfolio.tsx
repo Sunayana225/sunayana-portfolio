@@ -1,6 +1,7 @@
 import { projects } from '@/data/projects';
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid';
 import { SEOHead } from '@/components/seo/SEOHead';
+import { getSiteUrl } from '@/lib/siteUrl';
 import { motion } from 'framer-motion';
 
 export default function Portfolio() {
@@ -15,7 +16,7 @@ export default function Portfolio() {
           '@type': 'CollectionPage',
           name: 'Projects | Sunayana Yakkala',
           description: 'A curated collection of software engineering projects spanning full-stack, AI/ML, IoT, security, and web development.',
-          url: `${window.location.origin}/portfolio`,
+          url: `${getSiteUrl()}/portfolio`,
           mainEntity: {
             '@type': 'ItemList',
             numberOfItems: projects.length,
@@ -23,7 +24,7 @@ export default function Portfolio() {
               '@type': 'ListItem',
               position: i + 1,
               name: p.title,
-              url: `${window.location.origin}/project/${p.slug}`
+              url: `${getSiteUrl()}/project/${p.slug}`
             }))
           }
         }}

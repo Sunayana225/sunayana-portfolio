@@ -1,7 +1,7 @@
-const puppeteer = require('puppeteer');
-const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
 
 // Start with the top-level routes. Project detail routes will be discovered from src/data/projects.ts
 const routes = ['/', '/portfolio', '/about', '/contact'];
@@ -27,115 +27,86 @@ try {
 
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-function getContentType(filePath) {
-  const ext = path.extname(filePath).toLowerCase();
-  switch (ext) {
-    case '.html': return 'text/html; charset=utf-8';
-    case '.js': return 'application/javascript; charset=utf-8';
-    case '.mjs': return 'application/javascript; charset=utf-8';
-    case '.css': return 'text/css; charset=utf-8';
-    case '.json': return 'application/json; charset=utf-8';
-    case '.svg': return 'image/svg+xml';
-    case '.png': return 'image/png';
-    case '.jpg':
-    case '.jpeg': return 'image/jpeg';
-    case '.webp': return 'image/webp';
-    case '.ico': return 'image/x-icon';
-    case '.txt': return 'text/plain; charset=utf-8';
-    default: return 'application/octet-stream';
-  }
-}
-
-async function launchBrowser() {
-  if (process.env.VERCEL) {
-    const chromium = (await import('@sparticuz/chromium')).default;
-    const puppeteerCore = await import('puppeteer-core');
-
-    return puppeteerCore.default.launch({
-      args: chromium.args,
-      defaultViewport: chromium.defaultViewport,
-      executablePath: await chromium.executablePath(),
-      headless: chromium.headless,
-    });
-  }
-
-  return puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-}
-
 (async () => {
-  // Start a tiny static server with SPA fallback so route URLs return the app shell.
-  const port = 5000;
-  let server = null;
-  let startedByUs = false;
+  const { createServer } = await import('vite');
+  const { StaticRouter } = await import('react-router-dom/server.js');
+  const { HelmetProvider } = await import('react-helmet-async');
+  const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
 
-  async function isPortFree(p) {
-    return new Promise((resolve) => {
-      const tester = http
-        .createServer()
-        .once('error', (err) => resolve(err.code !== 'EADDRINUSE'))
-        .once('listening', () => {
-          tester.close();
-          resolve(true);
-        })
-        .listen(p);
-    });
+  const vite = await createServer({
+    appType: 'custom',
+    server: { middlewareMode: true },
+    logLevel: 'error'
+  });
+
+  const [{ Layout }, { ThemeProvider }, { TooltipProvider }, { Toaster }, { SkipToContent }, { PageTransition }, { LoadingFallback }, { default: Home }, { default: Portfolio }, { default: ProjectDetail }, { default: About }, { default: Contact }, { default: NotFound }] = await Promise.all([
+    vite.ssrLoadModule('/src/components/layout/Layout.tsx'),
+    vite.ssrLoadModule('/src/components/providers/ThemeProvider.tsx'),
+    vite.ssrLoadModule('/src/components/ui/tooltip.tsx'),
+    vite.ssrLoadModule('/src/components/ui/toaster.tsx'),
+    vite.ssrLoadModule('/src/components/ui/SkipToContent.tsx'),
+    vite.ssrLoadModule('/src/components/ui/PageTransition.tsx'),
+    vite.ssrLoadModule('/src/components/ui/LoadingFallback.tsx'),
+    vite.ssrLoadModule('/src/pages/Index.tsx'),
+    vite.ssrLoadModule('/src/pages/Portfolio.tsx'),
+    vite.ssrLoadModule('/src/pages/ProjectDetail.tsx'),
+    vite.ssrLoadModule('/src/pages/About.tsx'),
+    vite.ssrLoadModule('/src/pages/Contact.tsx'),
+    vite.ssrLoadModule('/src/pages/NotFound.tsx')
+  ]);
+
+  const pageMap = {
+    '/': Home,
+    '/portfolio': Portfolio,
+    '/about': About,
+    '/contact': Contact,
+    '*': NotFound
+  };
+
+  const queryClient = new QueryClient();
+  const shell = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
+
+  function renderRoute(route) {
+    const helmetContext = {};
+    const Page = route.startsWith('/project/') ? ProjectDetail : (pageMap[route] || NotFound);
+
+    const appHtml = renderToStaticMarkup(
+      React.createElement(HelmetProvider, { context: helmetContext },
+        React.createElement(QueryClientProvider, { client: queryClient },
+          React.createElement(ThemeProvider, null,
+            React.createElement(TooltipProvider, null,
+              React.createElement(React.Fragment, null,
+                React.createElement(Toaster, null),
+                React.createElement(SkipToContent, null),
+                React.createElement(StaticRouter, { location: route },
+                  React.createElement(Layout, null,
+                    React.createElement(PageTransition, null,
+                      React.createElement(Page, null)
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    );
+
+    const helmet = helmetContext.helmet || {};
+    const headParts = [
+      helmet.title ? helmet.title.toString() : '',
+      helmet.meta ? helmet.meta.toString() : '',
+      helmet.link ? helmet.link.toString() : '',
+      helmet.script ? helmet.script.toString() : ''
+    ].filter(Boolean).join('\n');
+
+    return shell
+      .replace('</head>', `${headParts}\n</head>`)
+      .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
   }
-
-  if (await isPortFree(port)) {
-    const distDir = path.resolve('dist');
-    server = http.createServer((req, res) => {
-      const requestPath = decodeURIComponent((req.url || '/').split('?')[0]);
-      const safePath = requestPath.replace(/^\//, '');
-      const candidatePath = path.join(distDir, safePath);
-      const resolvedPath = (() => {
-        try {
-          const stat = fs.existsSync(candidatePath) ? fs.statSync(candidatePath) : null;
-          if (stat && stat.isFile()) return candidatePath;
-          if (stat && stat.isDirectory()) {
-            const indexPath = path.join(candidatePath, 'index.html');
-            if (fs.existsSync(indexPath)) return indexPath;
-          }
-        } catch {
-          // fall through to index.html
-        }
-        if (path.extname(candidatePath)) {
-          return path.join(distDir, 'index.html');
-        }
-        return path.join(distDir, safePath, 'index.html');
-      })();
-
-      const filePath = fs.existsSync(resolvedPath) ? resolvedPath : path.join(distDir, 'index.html');
-      try {
-        const data = fs.readFileSync(filePath);
-        res.statusCode = 200;
-        res.setHeader('Content-Type', getContentType(filePath));
-        res.end(data);
-      } catch (error) {
-        res.statusCode = 500;
-        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-        res.end(`Failed to read ${filePath}: ${error.message}`);
-      }
-    });
-    server.listen(port);
-    startedByUs = true;
-    await wait(500);
-  } else {
-    console.log(`Port ${port} is already in use - assuming a server is running.`);
-  }
-
-  const browser = await launchBrowser();
-  const page = await browser.newPage();
 
   for (const route of routes) {
-    const url = `http://localhost:5000${route}`;
-    try {
-      await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 });
-    } catch (err) {
-      console.error('Failed to load', url, err.message);
-    }
-
-    const html = await page.content();
-
+    const html = renderRoute(route);
     const outDir = path.resolve('dist', route === '/' ? '' : route.replace(/^\//, ''));
     fs.mkdirSync(outDir, { recursive: true });
     const outPath = path.join(outDir, 'index.html');
@@ -143,9 +114,6 @@ async function launchBrowser() {
     console.log('Prerendered:', route, '->', outPath);
   }
 
-  await browser.close();
-  if (server && startedByUs) {
-    server.close();
-  }
+  await vite.close();
   console.log('Prerender complete.');
 })();

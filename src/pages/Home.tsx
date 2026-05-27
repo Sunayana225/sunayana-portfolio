@@ -5,6 +5,7 @@ import { getProjectCategoryLabel } from '@/lib/projectCategories';
 import { ScrollIndicator } from '@/components/ui/ScrollIndicator';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { SEOHead } from '@/components/seo/SEOHead';
+import { getSiteUrl } from '@/lib/siteUrl';
 import { ArrowRight, ExternalLink, Github } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -21,7 +22,7 @@ export default function Home() {
           jobTitle: photographerInfo.tagline,
           description: photographerInfo.heroIntroduction,
           email: `mailto:${photographerInfo.email}`,
-          url: window.location.origin,
+          url: getSiteUrl(),
           sameAs: [
             photographerInfo.socialLinks.github,
             photographerInfo.socialLinks.linkedin,

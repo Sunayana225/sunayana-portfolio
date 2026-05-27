@@ -5,6 +5,7 @@ import { getProjectCategoryLabel } from '@/lib/projectCategories';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { getAdjacentProjects, getProjectBySlug } from '@/data/projects';
 import { ProjectNavigation } from '@/components/portfolio/ProjectNavigation';
+import { getSiteUrl } from '@/lib/siteUrl';
 
 export default function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -33,11 +34,11 @@ export default function ProjectDetail() {
           headline: project.title,
           description: project.description,
           image: project.coverImage,
-          url: `${window.location.origin}/project/${project.slug}`,
+          url: `${getSiteUrl()}/project/${project.slug}`,
           author: {
             '@type': 'Person',
             name: 'Sunayana Yakkala',
-            url: window.location.origin
+            url: getSiteUrl()
           },
           datePublished: `${project.year}-01-01`,
           keywords: project.techStack || '',

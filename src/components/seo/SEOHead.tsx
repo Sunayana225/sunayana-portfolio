@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { photographerInfo } from '@/data/photographer';
+import { getSiteUrl } from '@/lib/siteUrl';
 
 interface SEOHeadProps {
   title?: string;
@@ -33,7 +34,7 @@ export function SEOHead({
   const defaultDescription = photographerInfo.heroIntroduction;
   const fullDescription = description || defaultDescription;
 
-  const baseUrl = window.location.origin;
+  const baseUrl = getSiteUrl();
   const fullUrl = `${baseUrl}${location.pathname}`;
 
   const baseKeywords = [
@@ -56,89 +57,46 @@ export function SEOHead({
 
   const allKeywords = [...new Set([...baseKeywords, ...keywords])].join(', ');
 
-  useEffect(() => {
-    document.title = fullTitle;
-
-    const updateMetaTag = (name: string, content: string, isProperty = false) => {
-      const attribute = isProperty ? 'property' : 'name';
-      let element = document.querySelector(`meta[${attribute}="${name}"]`);
-
-      if (!element) {
-        element = document.createElement('meta');
-        element.setAttribute(attribute, name);
-        document.head.appendChild(element);
-      }
-
-      element.setAttribute('content', content);
-    };
-
-    // Core meta tags
-    updateMetaTag('description', fullDescription);
-    updateMetaTag('author', photographerInfo.name);
-    updateMetaTag('keywords', allKeywords);
-    updateMetaTag('robots', noIndex ? 'noindex, nofollow' : 'index, follow');
-
-    // Open Graph
-    updateMetaTag('og:title', fullTitle, true);
-    updateMetaTag('og:description', fullDescription, true);
-    updateMetaTag('og:type', type, true);
-    updateMetaTag('og:url', fullUrl, true);
-    updateMetaTag('og:image', image, true);
-    updateMetaTag('og:site_name', photographerInfo.name, true);
-    updateMetaTag('og:locale', 'en_US', true);
-
-    // Twitter Card
-    updateMetaTag('twitter:card', 'summary_large_image');
-    updateMetaTag('twitter:title', fullTitle);
-    updateMetaTag('twitter:description', fullDescription);
-    updateMetaTag('twitter:image', image);
-
-    // Canonical URL
-    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
+  const structuredData = jsonLd || {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: fullTitle,
+    description: fullDescription,
+    url: fullUrl,
+    author: {
+      '@type': 'Person',
+      name: photographerInfo.name,
+      jobTitle: photographerInfo.tagline,
+      url: baseUrl,
+      sameAs: [
+        photographerInfo.socialLinks.github,
+        photographerInfo.socialLinks.linkedin,
+        photographerInfo.socialLinks.devpost
+      ].filter(Boolean)
     }
-    canonical.setAttribute('href', fullUrl);
+  };
 
-    // JSON-LD Structured Data
-    const existingJsonLd = document.querySelector('script[data-seo-jsonld]');
-    if (existingJsonLd) {
-      existingJsonLd.remove();
-    }
-
-    const structuredData = jsonLd || {
-      '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      name: fullTitle,
-      description: fullDescription,
-      url: fullUrl,
-      author: {
-        '@type': 'Person',
-        name: photographerInfo.name,
-        jobTitle: photographerInfo.tagline,
-        url: baseUrl,
-        sameAs: [
-          photographerInfo.socialLinks.github,
-          photographerInfo.socialLinks.linkedin,
-          photographerInfo.socialLinks.devpost
-        ].filter(Boolean)
-      }
-    };
-
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.setAttribute('data-seo-jsonld', 'true');
-    script.textContent = JSON.stringify(structuredData);
-    document.head.appendChild(script);
-
-    return () => {
-      const cleanupScript = document.querySelector('script[data-seo-jsonld]');
-      if (cleanupScript) cleanupScript.remove();
-    };
-  }, [fullTitle, fullDescription, fullUrl, image, type, allKeywords, noIndex, jsonLd, baseUrl]);
-
-  return null;
+  return (
+    <Helmet>
+      <title>{fullTitle}</title>
+      <meta name="description" content={fullDescription} />
+      <meta name="author" content={photographerInfo.name} />
+      <meta name="keywords" content={allKeywords} />
+      <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow'} />
+      <meta property="og:title" content={fullTitle} />
+      <meta property="og:description" content={fullDescription} />
+      <meta property="og:type" content={type} />
+      <meta property="og:url" content={fullUrl} />
+      <meta property="og:image" content={image} />
+      <meta property="og:site_name" content={photographerInfo.name} />
+      <meta property="og:locale" content="en_US" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={fullTitle} />
+      <meta name="twitter:description" content={fullDescription} />
+      <meta name="twitter:image" content={image} />
+      <link rel="canonical" href={fullUrl} />
+      <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
+    </Helmet>
+  );
 }
 
