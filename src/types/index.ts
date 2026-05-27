@@ -24,6 +24,8 @@ export interface Project {
   id: string;
   title: string;
   category: ProjectCategory;
+  /** ISO date used for precise chronological ordering (optional) */
+  createdAt?: string;
   year: string;
   coverImage: string;
   images: ProjectImage[];

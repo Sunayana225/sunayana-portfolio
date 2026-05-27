@@ -137,6 +137,7 @@ export const projects: Project[] = [
     title: 'Portfolio Maker',
     category: 'web-app',
     year: '2025',
+    createdAt: '2025-07-01',
     slug: 'portfolio-maker',
     githubUrl: 'https://github.com/Sunayana225/welcometoportfolioladder',
     liveUrl: 'https://welcometoportfolioladder.vercel.app',
@@ -491,6 +492,7 @@ export const projects: Project[] = [
     title: 'SayBonjour',
     category: 'web-app',
     year: '2026',
+    createdAt: '2026-04-01',
     slug: 'saybonjour',
     githubUrl: 'https://github.com/Sunayana225/saybonjour',
     coverImage: '/placeholder.svg',
@@ -505,6 +507,7 @@ export const projects: Project[] = [
     title: 'Alvéo — Cwazyy Interior Design',
     category: 'design',
     year: '2026',
+    createdAt: '2026-03-15',
     slug: 'cwazyy-interior-design',
     githubUrl: 'https://github.com/Sunayana225/cwazyyinteriordesign',
     coverImage: '/placeholder.svg',
@@ -532,10 +535,24 @@ export const getFeaturedProjects = (): Project[] => {
 export const getAdjacentProjects = (
   currentSlug: string
 ): { prev: Project | null; next: Project | null } => {
-  const currentIndex = projects.findIndex((p) => p.slug === currentSlug);
+  // Sort projects by createdAt (if present) or year descending for chronological navigation
+  const sorted = [...projects].sort((a, b) => {
+    const dateA = a.createdAt ? Date.parse(a.createdAt) : Date.parse(`${a.year}-01-01`);
+    const dateB = b.createdAt ? Date.parse(b.createdAt) : Date.parse(`${b.year}-01-01`);
+
+    if (isNaN(dateA) || isNaN(dateB)) {
+      const yearA = parseInt(a.year, 10) || 0;
+      const yearB = parseInt(b.year, 10) || 0;
+      return yearB - yearA;
+    }
+
+    return dateB - dateA;
+  });
+
+  const currentIndex = sorted.findIndex((p) => p.slug === currentSlug);
 
   return {
-    prev: currentIndex > 0 ? projects[currentIndex - 1] : null,
-    next: currentIndex < projects.length - 1 ? projects[currentIndex + 1] : null
+    prev: currentIndex > 0 ? sorted[currentIndex - 1] : null,
+    next: currentIndex < sorted.length - 1 ? sorted[currentIndex + 1] : null
   };
 };

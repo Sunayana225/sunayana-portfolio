@@ -1,4 +1,4 @@
-﻿import { motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { photographerInfo } from '@/data/photographer';
 import { getFeaturedProjects } from '@/data/projects';
 import { getProjectCategoryLabel } from '@/lib/projectCategories';
@@ -13,7 +13,28 @@ export default function Home() {
 
   return (
     <>
-      <SEOHead />
+      <SEOHead
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          name: photographerInfo.name,
+          jobTitle: photographerInfo.tagline,
+          description: photographerInfo.heroIntroduction,
+          email: `mailto:${photographerInfo.email}`,
+          url: window.location.origin,
+          sameAs: [
+            photographerInfo.socialLinks.github,
+            photographerInfo.socialLinks.linkedin,
+            photographerInfo.socialLinks.devpost
+          ].filter(Boolean),
+          knowsAbout: photographerInfo.skills.flatMap(s => s.items),
+          alumniOf: {
+            '@type': 'CollegeOrUniversity',
+            name: 'Vellore Institute of Technology'
+          }
+        }}
+      />
+
 
       <div className="min-h-screen">
         <section className="relative h-screen w-full overflow-hidden">
