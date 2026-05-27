@@ -1,4 +1,4 @@
-﻿import { motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ExternalLink, Github, Linkedin } from 'lucide-react';
 import { photographerInfo } from '@/data/photographer';
 import { Separator } from '@/components/ui/separator';
@@ -9,7 +9,8 @@ export default function About() {
     <>
       <SEOHead
         title="About"
-        description={`Learn about ${photographerInfo.name}, ${photographerInfo.tagline}.`}
+        description={`Learn about ${photographerInfo.name} — ${photographerInfo.tagline}. Skills, experience, education, certifications, and open-source contributions.`}
+        keywords={['about', 'skills', 'experience', 'education', 'certifications', 'developer background', 'VIT computer science']}
       />
 
       <div className="min-h-screen">

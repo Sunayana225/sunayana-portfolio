@@ -1,4 +1,4 @@
-﻿import { projects } from '@/data/projects';
+import { projects } from '@/data/projects';
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { motion } from 'framer-motion';
@@ -8,7 +8,25 @@ export default function Portfolio() {
     <>
       <SEOHead
         title="Projects"
-        description="Projects shaped by the problems I wanted to solve as a CSE student, blending creativity with practical engineering."
+        description="Explore Sunayana Yakkala's portfolio of full-stack, AI/ML, IoT, and web development projects — built to solve real problems with creativity and practical engineering."
+        keywords={['projects', 'portfolio', 'full-stack projects', 'AI projects', 'web development', 'student developer projects']}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'Projects | Sunayana Yakkala',
+          description: 'A curated collection of software engineering projects spanning full-stack, AI/ML, IoT, security, and web development.',
+          url: `${window.location.origin}/portfolio`,
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: projects.length,
+            itemListElement: projects.slice(0, 10).map((p, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: p.title,
+              url: `${window.location.origin}/project/${p.slug}`
+            }))
+          }
+        }}
       />
 
       <div className="min-h-screen">

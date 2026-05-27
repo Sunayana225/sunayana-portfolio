@@ -26,6 +26,23 @@ export default function ProjectDetail() {
         description={project.description}
         image={project.coverImage}
         type="article"
+        keywords={project.techStack ? project.techStack.split(',').map(t => t.trim().toLowerCase()) : []}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: project.title,
+          description: project.description,
+          image: project.coverImage,
+          url: `${window.location.origin}/project/${project.slug}`,
+          author: {
+            '@type': 'Person',
+            name: 'Sunayana Yakkala',
+            url: window.location.origin
+          },
+          datePublished: `${project.year}-01-01`,
+          keywords: project.techStack || '',
+          articleSection: project.category
+        }}
       />
 
       <div className="min-h-screen">

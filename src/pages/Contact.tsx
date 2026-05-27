@@ -1,4 +1,4 @@
-﻿import { motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Mail, MapPin } from 'lucide-react';
 import { photographerInfo } from '@/data/photographer';
 import { ContactForm } from '@/components/forms/ContactForm';
@@ -10,7 +10,8 @@ export default function Contact() {
     <>
       <SEOHead
         title="Contact"
-        description={`Get in touch with ${photographerInfo.name} for internships, collaborations, and project opportunities.`}
+        description={`Get in touch with ${photographerInfo.name} for software engineering roles, freelance projects, AI/ML collaborations, and open-source partnerships.`}
+        keywords={['contact', 'hire developer', 'freelance', 'collaboration', 'software engineer contact', 'full-stack developer hire']}
       />
 
       <div className="min-h-screen">
