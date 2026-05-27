@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.cjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
     "prerender": "node scripts/prerender.cjs",
-    "build:prerender": "npm run build && npm run prerender"
+    "build:prerender": "vite build && node scripts/prerender.cjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
