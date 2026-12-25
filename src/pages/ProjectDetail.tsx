@@ -26,23 +26,32 @@ export default function ProjectDetail() {
         title={project.title}
         description={project.description}
         image={project.coverImage}
+        imageAlt={`${project.title} — project preview by Sunayana Yakkala`}
         type="article"
         keywords={project.techStack ? project.techStack.split(',').map(t => t.trim().toLowerCase()) : []}
         jsonLd={{
           '@context': 'https://schema.org',
-          '@type': 'Article',
-          headline: project.title,
+          '@type': 'CreativeWork',
+          name: project.title,
           description: project.description,
-          image: project.coverImage,
           url: `${getSiteUrl()}/project/${project.slug}`,
+          ...(project.coverImage && !/placeholder\.svg/.test(project.coverImage)
+            ? { image: project.coverImage }
+            : {}),
           author: {
             '@type': 'Person',
             name: 'Sunayana Yakkala',
             url: getSiteUrl()
           },
-          datePublished: `${project.year}-01-01`,
-          keywords: project.techStack || '',
-          articleSection: project.category
+          ...(project.createdAt ? { dateCreated: project.createdAt } : {}),
+          ...(project.techStack ? { keywords: project.techStack } : {}),
+          genre: project.category,
+          ...(project.githubUrl ? { codeRepository: project.githubUrl } : {}),
+          isPartOf: {
+            '@type': 'WebSite',
+            name: 'Sunayana Yakkala Portfolio',
+            url: getSiteUrl()
+          }
         }}
       />
 

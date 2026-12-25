@@ -55,7 +55,7 @@ export function Header() {
             </motion.span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
             {navLinks.map((link, index) => (
               <motion.div
                 key={link.path}
@@ -104,7 +104,7 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-full sm:w-80">
-                <nav className="flex flex-col gap-6 mt-8">
+                <nav aria-label="Mobile" className="flex flex-col gap-6 mt-8">
                   {navLinks.map((link) => (
                     <Link
                       key={link.path}

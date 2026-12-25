@@ -8,9 +8,9 @@ export default function Portfolio() {
   return (
     <>
       <SEOHead
-        title="Projects"
-        description="Explore Sunayana Yakkala's portfolio of full-stack, AI/ML, IoT, and web development projects — built to solve real problems with creativity and practical engineering."
-        keywords={['projects', 'portfolio', 'full-stack projects', 'AI projects', 'web development', 'student developer projects']}
+        title="Projects - Full-Stack & AI Engineer"
+        description={`Explore ${projects.length} projects by Sunayana Yakkala — SayBonjour, Alvéo, AI-Firewall for Kids, PetPal API and more across full-stack, AI/ML, mobile and web.`}
+        keywords={['projects', 'portfolio', 'full-stack projects', 'AI projects', 'web development', 'software engineer projects']}
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
