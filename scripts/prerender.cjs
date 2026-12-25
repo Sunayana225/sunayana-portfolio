@@ -306,8 +306,9 @@ async function main() {
   validateRoute('/404', notFoundHtml, { noindex: true });
   fs.writeFileSync(path.resolve('dist/404.html'), notFoundHtml, 'utf8');
 
+  const lastmod = new Date().toISOString().slice(0, 10);
   const sitemapEntries = routes
-    .map((route) => `  <url>\n    <loc>${escapeXml(`${baseUrl}${route}`)}</loc>\n  </url>`)
+    .map((route) => `  <url>\n    <loc>${escapeXml(`${baseUrl}${route}`)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`)
     .join('\n');
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`;
   fs.writeFileSync(path.resolve('dist/sitemap.xml'), sitemap, 'utf8');
