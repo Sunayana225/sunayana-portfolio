@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import type { PortfolioCategoryId } from '@/lib/projectCategories';
 
 interface CategoryFilterProps {
-  categories: { id: string; label: string }[];
-  activeCategory: string;
-  onCategoryChange: (category: string) => void;
+  categories: { id: PortfolioCategoryId; label: string }[];
+  activeCategory: PortfolioCategoryId;
+  onCategoryChange: (category: PortfolioCategoryId) => void;
 }
 
 /**

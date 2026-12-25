@@ -11,7 +11,8 @@ export const projectCategoryLabels: Record<ProjectCategory, string> = {
   'web-app': 'Web App',
   security: 'Security',
   mobile: 'Mobile',
-  platform: 'Platform'
+  platform: 'Platform',
+  design: 'Design'
 };
 
 export const portfolioCategories: Array<{ id: PortfolioCategoryId; label: string }> = [

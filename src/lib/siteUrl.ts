@@ -1,11 +1,8 @@
+// Fixed production origin so canonical and social URLs never point at a
+// per-deployment Vercel preview host. Override with VITE_SITE_URL if the domain changes.
+const PRODUCTION_URL = 'https://sunayana-and-me.vercel.app';
+
 export function getSiteUrl() {
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
-  }
-
-  if (typeof process !== 'undefined' && process.env?.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`;
-  }
-
-  return 'http://localhost:5000';
+  const configured = import.meta.env?.VITE_SITE_URL;
+  return (configured || PRODUCTION_URL).replace(/\/+$/, '');
 }
