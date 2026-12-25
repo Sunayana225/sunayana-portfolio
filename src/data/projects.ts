@@ -542,7 +542,7 @@ export const getProjectsByCategory = (category: string): Project[] => {
 };
 
 export const getFeaturedProjects = (): Project[] => {
-  return projects.slice(0, 4);
+  return [...projects].sort((a, b) => Number(b.year) - Number(a.year)).slice(0, 4);
 };
 
 export const getAdjacentProjects = (

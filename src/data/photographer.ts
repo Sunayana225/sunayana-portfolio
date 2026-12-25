@@ -3,8 +3,8 @@
 export const photographerInfo: PhotographerInfo = {
   name: 'Sunayana Yakkala',
   tagline: 'Full-Stack Developer, AI/ML Builder & UI/UX Designer',
-  heroIntroduction: 'Software engineering student with 1+ year of full-stack experience building scalable web and AI-powered products.',
-  biography: `Hi, I'm Sunayana Yakkala, a software engineering student and full-stack developer focused on building scalable web applications and AI-driven systems. I work across frontend, backend, automation, and product experience to turn ambitious ideas into polished, useful software. I enjoy collaborative development, clean architecture, and building accessible user experiences.`,
+  heroIntroduction: 'Software Engineer at Zenoti and full-stack developer building scalable web and AI-powered products.',
+  biography: `Hi, I'm Sunayana Yakkala, a Software Engineer at Zenoti and full-stack developer focused on building scalable web applications and AI-driven systems. I work across frontend, backend, automation, and product experience to turn ambitious ideas into polished, useful software. I enjoy collaborative development, clean architecture, and building accessible user experiences.`,
   location: 'India (Remote)',
   email: 'yakkalasunayana1605@gmail.com',
   availability: 'Open to full-time roles, freelance projects, and collaborations.',

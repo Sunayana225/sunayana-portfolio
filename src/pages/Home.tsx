@@ -19,19 +19,24 @@ export default function Home() {
           '@context': 'https://schema.org',
           '@type': 'Person',
           name: photographerInfo.name,
-          jobTitle: photographerInfo.tagline,
+          jobTitle: 'Software Engineer',
           description: photographerInfo.heroIntroduction,
           email: photographerInfo.email,
           url: getSiteUrl(),
+          worksFor: {
+            '@type': 'Organization',
+            name: 'Zenoti'
+          },
           sameAs: [
             photographerInfo.socialLinks.github,
             photographerInfo.socialLinks.linkedin,
-            photographerInfo.socialLinks.devpost
+            photographerInfo.socialLinks.devpost,
+            'https://theorg.com/org/zenoti/person/sunayana-yakkala'
           ].filter(Boolean),
           knowsAbout: photographerInfo.skills.flatMap(s => s.items),
           alumniOf: {
             '@type': 'CollegeOrUniversity',
-            name: 'Vellore Institute of Technology'
+            name: 'VIT-AP University'
           }
         }}
       />
