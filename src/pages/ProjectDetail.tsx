@@ -26,6 +26,7 @@ export default function ProjectDetail() {
         title={project.title}
         description={project.description}
         image={project.coverImage}
+        imageAlt={`${project.title} — project preview by Sunayana Yakkala`}
         type="article"
         keywords={project.techStack ? project.techStack.split(',').map(t => t.trim().toLowerCase()) : []}
         jsonLd={{
@@ -42,11 +43,10 @@ export default function ProjectDetail() {
             name: 'Sunayana Yakkala',
             url: getSiteUrl()
           },
-          ...(project.createdAt ? { dateCreated: project.createdAt } : { dateCreated: project.year }),
+          ...(project.createdAt ? { dateCreated: project.createdAt } : {}),
           ...(project.techStack ? { keywords: project.techStack } : {}),
           genre: project.category,
           ...(project.githubUrl ? { codeRepository: project.githubUrl } : {}),
-          ...(project.liveUrl ? { sameAs: [project.liveUrl] } : {}),
           isPartOf: {
             '@type': 'WebSite',
             name: 'Sunayana Yakkala Portfolio',

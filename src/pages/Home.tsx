@@ -21,7 +21,7 @@ export default function Home() {
           name: photographerInfo.name,
           jobTitle: photographerInfo.tagline,
           description: photographerInfo.heroIntroduction,
-          email: `mailto:${photographerInfo.email}`,
+          email: photographerInfo.email,
           url: getSiteUrl(),
           sameAs: [
             photographerInfo.socialLinks.github,

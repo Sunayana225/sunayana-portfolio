@@ -7,6 +7,7 @@ interface SEOHeadProps {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   type?: 'website' | 'article';
   /** JSON-LD structured data to inject into the page */
   jsonLd?: Record<string, unknown>;
@@ -32,6 +33,7 @@ export function SEOHead({
   title,
   description,
   image,
+  imageAlt,
   type = 'website',
   jsonLd,
   keywords = [],
@@ -114,16 +116,16 @@ export function SEOHead({
       <meta property="og:image" content={absoluteImage} />
       {imageIsDefault && <meta property="og:image:width" content={OG_IMAGE_WIDTH} />}
       {imageIsDefault && <meta property="og:image:height" content={OG_IMAGE_HEIGHT} />}
-      <meta property="og:image:alt" content={`${photographerInfo.name} — ${photographerInfo.tagline}`} />
+      <meta property="og:image:alt" content={imageAlt || `${photographerInfo.name} — ${photographerInfo.tagline}`} />
       <meta property="og:site_name" content={photographerInfo.name} />
       <meta property="og:locale" content="en_US" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={metaDescription} />
       <meta name="twitter:image" content={absoluteImage} />
-      <meta name="twitter:image:alt" content={`${photographerInfo.name} — ${photographerInfo.tagline}`} />
-      <link rel="canonical" href={fullUrl} />
-      <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
+      <meta name="twitter:image:alt" content={imageAlt || `${photographerInfo.name} — ${photographerInfo.tagline}`} />
+      {!noIndex && <link rel="canonical" href={fullUrl} />}
+      {!noIndex && <script type="application/ld+json">{JSON.stringify(structuredData)}</script>}
     </Helmet>
   );
 }

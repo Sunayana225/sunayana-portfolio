@@ -8,16 +8,18 @@ interface ProjectCardProps {
   project: Project;
   showCategory?: boolean;
   index?: number;
+  headingLevel?: 'h2' | 'h3';
 }
 
 /**
  * Project card component with quiet text-first project metadata and actions
  * Used in homepage featured projects and portfolio grid
  */
-export function ProjectCard({ 
-  project, 
+export function ProjectCard({
+  project,
   showCategory = true,
-  index = 0 
+  index = 0,
+  headingLevel: Heading = 'h3'
 }: ProjectCardProps) {
   const previewDescription =
     project.description.length > 150
@@ -46,9 +48,9 @@ export function ProjectCard({
             <span />
           )}
 
-          <h3 className="max-w-[14ch] text-3xl md:text-[2rem] font-light tracking-wide text-white transition-transform duration-300 group-hover:translate-x-1">
+          <Heading className="max-w-[14ch] text-3xl md:text-[2rem] font-light tracking-wide text-white transition-transform duration-300 group-hover:translate-x-1">
             {project.title}
-          </h3>
+          </Heading>
         </div>
       </Link>
 

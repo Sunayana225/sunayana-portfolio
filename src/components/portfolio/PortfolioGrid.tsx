@@ -142,6 +142,7 @@ export function PortfolioGrid({ projects }: PortfolioGridProps) {
                 project={project}
                 showCategory={true}
                 index={index}
+                headingLevel="h2"
               />
             </motion.div>
           ))}
