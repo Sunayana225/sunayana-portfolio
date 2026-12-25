@@ -2,7 +2,7 @@
  * Core TypeScript interfaces for Sunayana's Portfolio
  */
 
-export type ProjectCategory = 'full-stack' | 'ai-ml' | 'iot' | 'browser-extension' | 'nlp' | 'web-app' | 'security' | 'mobile' | 'platform';
+export type ProjectCategory = 'full-stack' | 'ai-ml' | 'iot' | 'browser-extension' | 'nlp' | 'web-app' | 'security' | 'mobile' | 'platform' | 'design';
 
 export type AspectRatio = 'portrait' | 'landscape' | 'square';
 
